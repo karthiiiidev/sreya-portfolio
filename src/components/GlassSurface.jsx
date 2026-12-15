@@ -109,6 +109,10 @@ const resolveBackdrop = backdrop => {
 };
 
 const readEngine = () => {
+  const isMobile = window.matchMedia('(pointer: coarse)').matches || window.innerWidth <= 768;
+  if (isMobile) {
+    return { webkit: true, backdrop: false, mirror: false };
+  }
   const agent = navigator.userAgent;
   const webkit = /AppleWebKit/.test(agent) && !/Chrome|Chromium|Edg\//.test(agent);
   let backdrop = false;
@@ -984,7 +988,7 @@ const createMirror = (glass, host, pick, fail) => {
     if (!source) return;
     source.removeEventListener('input', onInput, true);
     source.removeEventListener('change', onInput, true);
-    source.removeEventListener('scroll', onScroll, true);
+    source.removeEventListener('scroll', onScroll, { capture: true });
     source = null;
     copy = null;
   };
@@ -999,7 +1003,7 @@ const createMirror = (glass, host, pick, fail) => {
     }
     node.addEventListener('input', onInput, true);
     node.addEventListener('change', onInput, true);
-    node.addEventListener('scroll', onScroll, true);
+    node.addEventListener('scroll', onScroll, { capture: true, passive: true });
   };
 
   function wake() {
@@ -1028,7 +1032,6 @@ const createMirror = (glass, host, pick, fail) => {
   };
 
   const onMove = () => {
-    if (alive && visible && !stale) place();
     wake();
   };
 
@@ -1041,8 +1044,8 @@ const createMirror = (glass, host, pick, fail) => {
   });
   sight.observe(glass);
   document.addEventListener('visibilitychange', wake);
-  window.addEventListener('scroll', onMove, true);
-  window.addEventListener('resize', onMove);
+  window.addEventListener('scroll', onMove, { capture: true, passive: true });
+  window.addEventListener('resize', onMove, { passive: true });
   wake();
 
   return () => {
@@ -1054,7 +1057,7 @@ const createMirror = (glass, host, pick, fail) => {
     detach();
     sight.disconnect();
     document.removeEventListener('visibilitychange', wake);
-    window.removeEventListener('scroll', onMove, true);
+    window.removeEventListener('scroll', onMove, { capture: true });
     window.removeEventListener('resize', onMove);
     for (const twin of extras.values()) twin.cancel();
     shadow.replaceChildren();

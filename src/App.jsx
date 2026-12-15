@@ -152,7 +152,7 @@ export default function App() {
     const px = i => pos(i)[0] * W;
     const Z = i => Math.round(pos(i)[1] * 100);
     const T = i => `perspective(1100px) rotateX(${PX[i][2]}deg) rotateY(${PX[i][3]}deg) rotateZ(${PX[i][4]}deg)`;
-    const k = () => (M ? 2.4 : 1.95);
+    const k = () => (M ? 2.25 : 1.95);
     const Lg = i => Math.max(30, pos(i)[1] * H - ph / 2 - RY - 44);
     const Lt = () => Math.max(30, H * 0.3 - (ph * k()) / 2 - 44 - RY);
     const tw = (ms, o) => {
@@ -172,8 +172,8 @@ export default function App() {
       M = window.innerWidth <= 700;
       W = st.clientWidth;
       H = st.clientHeight;
-      RY = M ? 16 : 46;
-      pw = M ? Math.min(170, 0.38 * W) : Math.max(200, Math.min(310, 0.2 * W));
+      RY = M ? 24 : 46;
+      pw = M ? Math.min(160, 0.36 * W) : Math.max(200, Math.min(310, 0.2 * W));
       ph = pw * (M ? 0.6 : 0.43);
       pd = pw * (M ? 0.56 : 0.4);
       st.style.setProperty('--pw', `${pw}px`);
@@ -278,17 +278,27 @@ export default function App() {
       if (e.key === 'Escape') go(0);
     };
 
+    let resizeRaf = 0;
+    const onResize = () => {
+      if (resizeRaf) return;
+      resizeRaf = requestAnimationFrame(() => {
+        resizeRaf = 0;
+        if (!disposed) layout();
+      });
+    };
+
     window.addEventListener('keydown', onKey);
-    window.addEventListener('resize', layout);
+    window.addEventListener('resize', onResize, { passive: true });
     layout();
     const startId = setTimeout(() => go(0), 500);
     timers.add(startId);
 
     return () => {
       disposed = true;
+      cancelAnimationFrame(resizeRaf);
       timers.forEach(clearTimeout);
       window.removeEventListener('keydown', onKey);
-      window.removeEventListener('resize', layout);
+      window.removeEventListener('resize', onResize);
       B.forEach(b => b.remove());
     };
   }, []);

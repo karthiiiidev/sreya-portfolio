@@ -137,3 +137,28 @@
     color: var(--gn-ink);
   }
 }
+
+@media (max-width: 640px) {
+  .gooey-nav {
+    --gn-pad: 4px;
+    --gn-gap: 2px;
+    --gn-font: clamp(11px, 2.95vw, 13px);
+    --gn-x: clamp(8px, 2.3vw, 12px);
+    --gn-y: 7px;
+  }
+  .gooey-nav--framed {
+    -webkit-backdrop-filter: blur(12px) saturate(1.3);
+    backdrop-filter: blur(12px) saturate(1.3);
+  }
+  .gooey-nav__stage {
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .gooey-nav__stage::-webkit-scrollbar {
+    display: none;
+  }
+  .gooey-nav__list {
+    flex-wrap: nowrap;
+  }
+}
